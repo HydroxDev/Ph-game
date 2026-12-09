@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>pH Alchemist – นักเล่นแร่ pH</title>
+<meta name="claude:search" content="เกมปรุงสารละลายกรด-เบสให้ได้ค่า pH ตามออเดอร์ลูกค้า ใช้สมการเคมีจริงคำนวณ pH หยดกรดแก่ กรดอ่อน เบสแก่ เบสอ่อน เรียนรู้บัฟเฟอร์และการไทเทรต ธีมห้องแล็บสีรุ้งสไตล์ตัวบ่งชี้universal indicator เกมเคมีสำหรับนักเรียนมัธยม">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--tx:#eef1ff;--mut:#a9b0d6;--ac:#7cf5d4;--line:rgba(255,255,255,.15);--glass:rgba(255,255,255,.07);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font:15px/1.5 Prompt,"Noto Sans Thai",system-ui,sans-serif;background-color:#0b1026;background-image:radial-gradient(800px 500px at 85% -5%,#4b34b866,transparent),radial-gradient(700px 500px at -10% 105%,#0e8fa044,transparent),linear-gradient(160deg,#0b1026,#1b1147)}
+.wrap{max-width:480px;margin:auto;padding:14px 14px 30px}
+h1,h2{font-family:Mitr,Prompt,sans-serif;font-weight:500;margin:0}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero{text-align:center;padding:26px 10px 10px}
+.hero h1{font-size:40px;line-height:1.1;background:linear-gradient(90deg,#ff5a5f,#ffb347,#fde047,#4ade80,#22d3ee,#818cf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.lv{border:1px solid var(--line);background:var(--glass);color:var(--tx);border-radius:16px;padding:12px 6px;font:inherit;cursor:pointer;text-align:center;transition:.2s}
+.lv:hover{transform:translateY(-3px);border-color:var(--ac)}
+.lv b{display:block;font:500 22px Mitr,sans-serif}.lv small{color:var(--mut);display:block;font-size:11px;line-height:1.3;min-height:30px}
+.lv i{font-style:normal;color:#fde047;letter-spacing:2px;font-size:13px}
+.btn{border:0;border-radius:14px;padding:12px 16px;font:600 15px Prompt,sans-serif;cursor:pointer;color:#06261f;background:linear-gradient(135deg,#7cf5d4,#5eead4 40%,#7dd3fc);transition:.15s}
+.btn:active{transform:scale(.96)}.btn.g{background:var(--glass);color:var(--tx);border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.order h2{font-size:19px}.order p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+.target{display:inline-block;margin-top:8px;font:500 24px Mitr,sans-serif;color:var(--ac)}
+.stage{position:relative;height:250px;margin:10px 0 4px}
+.stage svg{width:100%;height:100%;overflow:visible}
+#liq{transition:fill .5s ease}
+.bub{animation:rise 3.4s infinite ease-in;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-120px);opacity:0}}
+.drip{position:absolute;top:0;left:50%;width:14px;height:20px;margin-left:-7px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;animation:fall .55s ease-in forwards;pointer-events:none}
+@keyframes fall{from{transform:translateY(0);opacity:1}to{transform:translateY(105px);opacity:.9}}
+.read{position:absolute;right:4px;top:6px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:6px 12px;background:#0b102699}
+.read b{display:block;font:500 26px Mitr,sans-serif}.read small{color:var(--mut);font-size:11px}
+.strip{position:relative;height:14px;border-radius:9px;margin:8px 2px 2px;background:linear-gradient(90deg,#e11d2a,#f0502a 14%,#f59e0b 28%,#fde047 36%,#bef264 43%,#4ade80 50%,#22d3ee 57%,#3b82f6 64%,#6366f1 71%,#7c3aed 86%,#581c87)}
+.zone{position:absolute;top:-4px;height:22px;border:2px solid #fff;border-radius:8px;box-shadow:0 0 12px #fff8}
+.scale{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin:0 2px 10px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rb{position:relative;border:1px solid var(--line);background:var(--glass);color:var(--tx);border-radius:16px;padding:10px 12px 10px 46px;font:inherit;text-align:left;cursor:pointer;transition:.15s}
+.rb:active{transform:scale(.95)}.rb:hover{border-color:var(--c)}
+.rb:before{content:"";position:absolute;left:12px;top:11px;width:22px;height:28px;border-radius:7px 7px 10px 10px;background:linear-gradient(var(--c),var(--c));box-shadow:0 0 14px var(--c);opacity:.9}
+.rb b{display:block;font-size:15px}.rb small{color:var(--mut);font-size:11.5px}
+.rb em{position:absolute;right:10px;top:8px;font-style:normal;font-size:12px;color:var(--c)}
+.row{display:flex;gap:8px;margin-top:12px;align-items:center}.row .btn{flex:1}
+.mult{display:flex;gap:6px;margin:10px 0 0;align-items:center;color:var(--mut);font-size:13px}
+.mult button{border:1px solid var(--line);background:none;color:var(--tx);border-radius:99px;padding:3px 12px;font:inherit;cursor:pointer}.mult button.on{background:var(--ac);color:#06261f;border-color:var(--ac)}
+.msg{min-height:22px;text-align:center;color:#ffd166;font-size:14px;margin-top:8px}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.modal{position:fixed;inset:0;background:#05081acc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9;animation:fi .3s}
+@keyframes fi{from{opacity:0}}
+.modal .card{max-width:400px;text-align:center;background:#171b45;padding:22px}
+.stars{font-size:38px;letter-spacing:6px;color:#fde047;text-shadow:0 0 18px #fde04799}
+.fact{background:#ffffff0d;border-radius:12px;padding:10px;margin:12px 0;font-size:13.5px;color:#d5d9f5;text-align:left}
+.hide{display:none}
+.top{gap:6px}
+.how{max-width:440px;max-height:88vh;overflow:auto;text-align:left}.how h2{text-align:center}
+.st{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+.st>b{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#7cf5d4,#7dd3fc);color:#06261f;display:grid;place-items:center;font:500 15px Mitr,sans-serif}
+.st div{font-size:13.5px;color:#d5d9f5}.st div b{color:#fff}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.tb td,.tb th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}.tb th{color:var(--ac);font-weight:500}
+.eq{margin-top:10px;font-size:12.5px;color:#cfeee6;background:#0b102699;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;min-height:48px}.eq b{color:var(--ac)}
+.cust{display:flex;gap:10px;align-items:center;margin-bottom:8px}.cust .av{font-size:34px}.cust .sp{background:#ffffff12;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:13px;color:#e4e7ff}
+.conf{position:fixed;top:-20px;width:9px;height:14px;z-index:20;animation:cf 2.4s ease-in forwards;pointer-events:none}@keyframes cf{to{transform:translateY(110vh) rotate(720deg);opacity:.8}}
+.btn:not(.g){box-shadow:0 0 0 0 #7cf5d488;animation:pl 2.2s infinite}@keyframes pl{70%{box-shadow:0 0 0 12px #7cf5d400}}
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(60px);z-index:-1;opacity:.35;animation:fl 12s ease-in-out infinite alternate;pointer-events:none}
+body:before{width:260px;height:260px;background:#ff5a5f;top:8%;left:-80px}body:after{width:300px;height:300px;background:#22d3ee;bottom:5%;right:-100px;animation-delay:-5s}
+@keyframes fl{to{transform:translate(40px,-50px) scale(1.2)}}
+details{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:#ffffff08;font-size:13px;color:#d5d9f5}summary{cursor:pointer;font-weight:500;color:var(--ac)}details p{margin:6px 0}
+.ex{background:linear-gradient(135deg,#7cf5d422,#7dd3fc22);border:1px solid #7cf5d455;border-radius:14px;padding:10px 12px;margin:12px 0;font-size:13.5px}
+.goal{text-align:center;font-size:14px;background:#ffffff0d;border-radius:14px;padding:10px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const KA=1.8e-5,KA2=1e-14/1.8e-5,KW=1e-14,DM=5e-5,DV=5e-4;
+const R=[{n:"HCl",t:"กรดแรง · pH ลงเร็ว",c:"#ff5a5f"},{n:"CH₃COOH",t:"กรดอ่อน · pH ลงช้า",c:"#ffb347"},{n:"NaOH",t:"เบสแรง · pH ขึ้นเร็ว",c:"#5b8cff"},{n:"NH₃",t:"เบสอ่อน · pH ขึ้นช้า",c:"#a78bfa"}];
+const L=[
+{n:"ฝนกรด",t:3,tol:.3,par:2,s:[0,0,0,0],d:"ลูกค้าอยากได้น้ำยาที่เป็นกรดอ่อนๆ เริ่มจากน้ำบริสุทธิ์ 100 mL",f:"HCl แตกตัว 100% จึงใช้แค่ 2 หยด (0.0001 โมล) ก็ทำให้ [H⁺] = 10⁻³ M หรือ pH 3"},
+{n:"ด่างจ๋า",t:11,tol:.3,par:2,s:[0,0,0,0],d:"คราวนี้ฝั่งเบส เริ่มจากน้ำบริสุทธิ์",f:"pH 11 คือ [OH⁻] = 10⁻³ M NaOH แตกตัวหมด จึงทำนายจำนวนหยดได้ตรงๆ"},
+{n:"ดับไฟกรด",t:7,tol:.5,par:20,s:[20,0,0,0],d:"ถังกรด HCl ที่ใส่ไว้แล้ว 20 หยด ต้องทำให้เป็นกลาง",f:"จุดสมมูลของกรดแก่+เบสแก่อยู่ที่ pH 7 พอ 19 หยดยัง pH ราว 3 แต่หยดที่ 20 กระโดดไป 7 นี่คือปรากฏการณ์ไทเทรต"},
+{n:"บัฟเฟอร์ปริศนา",t:4.75,tol:.25,par:30,s:[0,0,0,0],d:"ต้องการสารละลายที่ pH เท่ากับ pKa ของกรดแอซีติก ใบ้: ใช้ได้มากกว่า 1 ขวด",f:"เมื่อ [HA] = [A⁻] จะได้ pH = pKa = 4.75 สารละลายนี้คือบัฟเฟอร์ ต้านการเปลี่ยน pH เมื่อเติมกรดเบสเล็กน้อย"},
+{n:"เหนือเป็นกลาง",t:8.3,tol:.4,par:20,s:[0,20,0,0],d:"ในถังมี CH₃COOH อยู่แล้ว 20 หยด ไทเทรตด้วยเบสให้ถึงจุดสมมูล",f:"จุดสมมูลของกรดอ่อน+เบสแก่ pH มากกว่า 7 เพราะ CH₃COO⁻ ที่เกิดขึ้นเป็นเบสอ่อน จึงเลือกอินดิเคเตอร์ต้องดูช่วง pH ให้ถูก"},
+{n:"บอสแอมโมเนีย",t:9,tol:.2,par:33,s:[0,0,0,0],d:"ลูกค้าสั่ง pH 9.0 แบบเป๊ะ ใบ้: NH₃ กับ NH₄⁺ (pKa 9.25)",f:"บัฟเฟอร์เบสอ่อน pH = 9.25 + log([NH₃]/[NH₄⁺]) ต้องหยด HCl เปลี่ยน NH₃ ส่วนหนึ่งเป็น NH₄⁺ ให้ได้สัดส่วนที่ต้องการ"}];
+const CU=[["🧑‍🍳","เชฟขอน้ำส้มสายชูเจือจาง เปรี้ยวนิดๆ ด่วนเลย!"],["🧼","แม่บ้านอยากได้น้ำยาล้างห้องน้ำ ด่างพอดี ห้ามแรงเกิน!"],["🏭","โรงงานกรดรั่ว! ช่วยทำให้เป็นกลางก่อนเกิดเหตุ!"],["🩸","แพทย์ต้องการสารละลายต้านการเปลี่ยน pH ห้ามพลาด!"],["🔬","นักวิจัยท้าว่า จุดสมมูลของกรดอ่อนไม่ใช่ pH 7 จริงไหม พิสูจน์ซิ!"],["🐠","เจ้าของตู้ปลา ต้องการน้ำ pH 9.0 เป๊ะ ปลาของฉันรออยู่!"]];
+function rank(t){return t>=16?"ปรมาจารย์เคมี 👑":t>=12?"นักเคมีมือโปร 🧪":t>=8?"นักไทเทรตฝึกหัด ⚗️":"เด็กฝึกแล็บ 🥽"}
+function confetti(){for(let i=0;i<46;i++){const e=document.createElement("div");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=["#ff5a5f","#ffb347","#fde047","#4ade80","#22d3ee","#a78bfa"][i%6];e.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3300)}}
+function eq(i){const d=st.d,E=[`<b>HCl</b> → H⁺ + Cl⁻<br>กรดแก่ แตกตัว 100% [H⁺] เพิ่มทันที`,`<b>CH₃COOH</b> ⇌ H⁺ + CH₃COO⁻<br>กรดอ่อน แตกตัวบางส่วน (Ka = 1.8×10⁻⁵) pH เปลี่ยนช้ากว่า HCl`,`<b>NaOH</b> → Na⁺ + OH⁻<br>เบสแก่ แตกตัว 100% [OH⁻] เพิ่มทันที`,`<b>NH₃</b> + H₂O ⇌ NH₄⁺ + OH⁻<br>เบสอ่อน แตกตัวบางส่วน (Kb = 1.8×10⁻⁵)`];let x=E[i];if(d[0]+d[1]&&d[2]+d[3])x+=`<br>⚡ มีทั้งกรดและเบส: <b>H⁺ + OH⁻ → H₂O</b> (ปฏิกิริยาสะเทิน)`;if(d[1]&&d[2]||d[3]&&d[0])x+=`<br>🛡 เกิดคู่กรด-เบสสังยุค ระบบกลายเป็น <b>บัฟเฟอร์</b>`;document.getElementById("eq").innerHTML=x}
+function how(){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card how"><h2>📖 วิธีเล่น</h2><p style="color:var(--mut);text-align:center;margin:4px 0 8px;font-size:13px">ภารกิจ: ปรุงน้ำยาให้ได้ค่า pH ตามที่ลูกค้าสั่ง</p>
+<div class="st"><b>1</b><div><b>อ่านออเดอร์</b> ดูค่า pH เป้าหมาย และกรอบสีขาวบนแถบสีรุ้ง นั่นคือช่วงที่ลูกค้ายอมรับ</div></div>
+<div class="st"><b>2</b><div><b>หยดสาร</b> แตะขวดเพื่อหยด 1 หยด (0.5 mL, 0.1 M) เลือก ×5 หรือ ×10 เพื่อหยดทีละหลายหยดได้ เริ่มด้วยน้ำบริสุทธิ์ 100 mL ที่ pH 7</div></div>
+<div class="st"><b>3</b><div><b>ดูสี</b> น้ำยาเปลี่ยนสีตามอินดิเคเตอร์สากล แดง = กรดแรง, เขียว = กลาง, ม่วง = เบสแรง เทียบสีกับแถบ แล้วดูสมการด้านล่างว่าเกิดอะไรขึ้น</div></div>
+<div class="st"><b>4</b><div><b>ใช้ probe</b> อ่านเลข pH จริงได้ <b>ด่านละ 3 ครั้ง</b> ครั้งละ 3 วินาที ใช้ให้คุ้ม!</div></div>
+<div class="st"><b>5</b><div><b>ส่งออเดอร์</b> ถ้าอยู่ในกรอบ ผ่านด่าน ถ้าไม่ได้ ลูกค้าจะบอกว่า 🔥ร้อน/🌤อุ่น/🧊เย็น และกรดหรือเบสเกินไป ส่งซ้ำได้ไม่จำกัด</div></div>
+<div class="st"><b>6</b><div><b>คะแนน</b> ⭐⭐⭐ ใช้หยดไม่เกินค่าพาร์, ⭐⭐ ไม่เกิน 1.6 เท่า, ⭐ ผ่านเฉยๆ + โบนัสความเร็ว (ส่งภายใน 90 วินาที ได้ +1 คะแนนต่อวินาทีที่เหลือ) กด ↺ ล้าง เพื่อเริ่มใหม่ เวลาจะนับใหม่</div></div>
+<h2 style="font-size:16px;margin-top:14px">🧠 สรุปเคมีที่ต้องรู้</h2>
+<table class="tb"><tr><th>ขวด</th><th>การแตกตัว</th><th>ผลต่อ pH</th></tr><tr><td>HCl กรดแก่</td><td>100%</td><td>pH ลดเร็ว</td></tr><tr><td>CH₃COOH กรดอ่อน</td><td>บางส่วน (Ka 1.8×10⁻⁵)</td><td>pH ลดช้า</td></tr><tr><td>NaOH เบสแก่</td><td>100%</td><td>pH เพิ่มเร็ว</td></tr><tr><td>NH₃ เบสอ่อน</td><td>บางส่วน (Kb 1.8×10⁻⁵)</td><td>pH เพิ่มช้า</td></tr></table>
+<div class="fact"><b>pH = −log[H⁺]</b> ลด 1 หน่วย = [H⁺] มากขึ้น 10 เท่า<br><b>บัฟเฟอร์</b> = กรดอ่อน + เบสสังยุค ต้านการเปลี่ยน pH pH = pKa + log([A⁻]/[HA])<br><b>จุดสมมูล</b> = กรดกับเบสทำปฏิกิริยาพอดี กรดแก่+เบสแก่ได้ pH 7 แต่กรดอ่อน+เบสแก่ได้ pH มากกว่า 7<br><b>เคล็ดลับ</b> ใกล้เป้าให้หยดทีละ 1 หยด และจำไว้ว่าหยดเกินแล้วถอยไม่ได้ ต้อง ↺ ล้าง</div>
+<button class="btn" style="width:100%" onclick="this.closest('.modal').remove()">เข้าใจแล้ว ลุยเลย! 🚀</button></div>`;document.body.appendChild(m)}
+const stops=[[0,"#e11d2a"],[2,"#f0502a"],[4,"#f59e0b"],[5,"#fde047"],[6,"#bef264"],[7,"#4ade80"],[8,"#22d3ee"],[9,"#3b82f6"],[10,"#6366f1"],[12,"#7c3aed"],[14,"#581c87"]];
+const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+function col(p){p=Math.max(0,Math.min(14,p));for(let i=1;i<stops.length;i++){if(p<=stops[i][0]){const a=stops[i-1],b=stops[i],k=(p-a[0])/(b[0]-a[0]),x=hx(a[1]),y=hx(b[1]);return"rgb("+x.map((v,j)=>Math.round(v+(y[j]-v)*k)).join(",")+")"}}return stops[10][1]}
+function pH(d){const V=.1+d.reduce((a,b)=>a+b,0)*DV,cl=d[0]*DM/V,ca=d[1]*DM/V,na=d[2]*DM/V,cn=d[3]*DM/V;let lo=0,hi=14;for(let i=0;i<50;i++){const m=(lo+hi)/2,h=Math.pow(10,-m);const f=h+na+cn*h/(h+KA2)-KW/h-cl-ca*KA/(KA+h);if(f>0)lo=m;else hi=m}return(lo+hi)/2}
+let st={lv:0,d:[0,0,0,0],mult:1,probes:3,stars:[0,0,0,0,0,0],sc:[0,0,0,0,0,0],show:0},app=document.getElementById("app");
+const used=()=>st.d.reduce((a,b)=>a+b,0)-L[st.lv].s.reduce((a,b)=>a+b,0);
+function home(){
+ app.innerHTML=`<div class="hero"><div style="font-size:46px">⚗️</div><h1>pH Alchemist</h1><p>ปรุงสีรุ้งให้ได้ค่า pH ตามออเดอร์ลูกค้า<br><span style="font-size:12.5px">ภารกิจเคมี ม.5 · กรด-เบส · บัฟเฟอร์ · ไทเทรต</span></p></div>
+ <div class="card" style="font-size:13.5px;color:var(--mut)">🧪 หยดกรด-เบสลงบีกเกอร์ ดูสีน้ำยาเปลี่ยน แล้วปรุงให้ได้ค่า pH ที่ลูกค้าสั่ง!<br>🏆 6 ด่าน · เก็บดาวให้ครบ 18 ดวง · ท้าเพื่อนเทียบคะแนนได้</div>
+ <div class="grid">${L.map((l,i)=>`<button class="lv" onclick="play(${i})"><b>${i+1}</b><small>${l.n}<br>${["😊 ง่าย","😊 ง่าย","🤔 กลาง","🤔 กลาง","🔥 ยาก","🔥 ยาก"][i]}</small><i>${"★".repeat(st.stars[i])||"☆☆☆"}</i></button>`).join("")}</div>
+ <button class="btn" style="width:100%" onclick="play(0)">เริ่มปรุงเลย →</button><button class="btn g" style="width:100%;margin-top:10px" onclick="how()">📖 วิธีเล่น + สรุปเคมี</button>`}
+function play(i){st.lv=i;st.d=[...L[i].s];st.mult=1;st.probes=3;st.show=0;st.t0=Date.now();clearInterval(st.iv);st.iv=setInterval(()=>{const e=document.getElementById("tm");if(e){const s=Math.floor((Date.now()-st.t0)/1000);e.textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}},500);game()}
+function game(){const l=L[st.lv],lo=Math.max(0,(l.t-l.tol)/14*100),w=Math.min(100-lo,2*l.tol/14*100);
+ app.innerHTML=`<div class="top"><button class="chip" style="background:none;cursor:pointer;color:var(--tx)" onclick="home()">← เมนู</button><span class="chip">ด่าน ${st.lv+1}/6</span><span class="chip" id="cnt"></span><span class="chip" id="tm">⏱ 0:00</span><button class="chip" style="background:none;cursor:pointer;color:var(--tx)" onclick="how()">❓</button></div>
+ <div class="card order"><div class="cust"><span class="av">${CU[st.lv][0]}</span><div class="sp">${CU[st.lv][1]}</div></div><h2>🧪 ${l.n}</h2><p>${l.d}</p><span class="target">🎯 pH ${l.t} <small style="font:400 12px Prompt,sans-serif;color:var(--mut)">(คลาดได้ ±${l.tol})</small></span>
+ <div class="strip"><div class="zone" style="left:${lo}%;width:${w}%"></div></div><div class="scale"><span>🍋 0 กรด</span><span>7 กลาง</span><span>14 เบส 🧼</span></div></div>
+ <div class="stage" id="stage"><svg viewBox="0 0 200 250"><defs><clipPath id="cp"><path d="M44 62h112l-8 168a12 12 0 0 1-12 12H64a12 12 0 0 1-12-12z"/></clipPath><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient></defs>
+ <g clip-path="url(#cp)"><rect id="liq" x="40" y="112" width="130" height="140" fill="#4ade80"/><ellipse id="top" cx="100" cy="112" rx="56" ry="6" fill="#fff" opacity=".35"/>
+ ${[0,1,2,3,4,5].map(i=>`<circle class="bub" cx="${62+i*15}" cy="${215-i%3*14}" r="${2+i%3}" fill="#fff" style="animation-delay:${i*.6}s"/>`).join("")}</g>
+ <path d="M44 62h112l-8 168a12 12 0 0 1-12 12H64a12 12 0 0 1-12-12z" fill="url(#gl)" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/><path d="M38 62h124" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+ ${[0,1,2,3,4].map(i=>`<path d="M${150-i*1} ${100+i*28}h-9" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`).join("")}</svg>
+ <div class="read"><small>pH probe</small><b id="ph">?.?</b><small id="pc"></small></div></div>
+ <div class="eq" id="eq">🔬 <b>สมการในบีกเกอร์</b><br>กดหยดสารเพื่อดูว่าเกิดอะไรขึ้นในระดับไอออน</div><div class="rg" style="margin-top:10px">${R.map((r,i)=>`<button class="rb" style="--c:${r.c}" onclick="add(${i})"><em id="n${i}"></em><b>${r.n}</b><small>${r.t}</small></button>`).join("")}</div>
+ <div class="mult">หยดทีละ <button onclick="mu(1)" id="m1" class="on">×1</button><button onclick="mu(5)" id="m5">×5</button><button onclick="mu(10)" id="m10">×10</button><span style="margin-left:auto;font-size:11px">1 หยด = 0.5 mL, 0.1 M</span></div>
+ <div class="row"><button class="btn g" onclick="play(st.lv)">↺ ล้าง</button><button class="btn g" onclick="probe()" id="pb">🔍 probe</button><button class="btn" onclick="submit()">ส่งออเดอร์ ✓</button></div><div class="msg" id="msg"></div>`;upd()}
+function mu(n){st.mult=n;[1,5,10].forEach(k=>document.getElementById("m"+k).className=k==n?"on":"")}
+function upd(){const p=pH(st.d),c=col(p);document.getElementById("liq").setAttribute("fill",c);document.getElementById("top").setAttribute("fill",c);
+ const f=Math.min(1,.3+used()/90*.0+0),y=112-Math.min(24,Math.max(0,st.d.reduce((a,b)=>a+b,0)*.25));document.getElementById("liq").setAttribute("y",y);document.getElementById("top").setAttribute("cy",y);
+ st.d.forEach((v,i)=>document.getElementById("n"+i).textContent=v?v+" หยด":"");document.getElementById("cnt").textContent="ใช้ไป "+used()+" หยด";
+ document.getElementById("pb").textContent="🔍 probe ("+st.probes+")";const e=document.getElementById("ph");if(!st.show){e.textContent="?.?";document.getElementById("pc").textContent=""}}
+function add(i){if(st.d.reduce((a,b)=>a+b,0)>=150){say("บีกเกอร์ใกล้ล้นแล้ว กด ↺ ล้าง");return}
+ const n=st.mult,s=document.getElementById("stage");st.d[i]+=n;for(let k=0;k<Math.min(n,5);k++)setTimeout(()=>{const x=document.createElement("div");x.className="drip";x.style.background=R[i].c;x.style.marginLeft=(-7+(Math.random()*30-15))+"px";s.appendChild(x);setTimeout(()=>x.remove(),600)},k*90);
+ st.show=0;eq(i);setTimeout(upd,350);say("")}
+function probe(){if(st.probes<=0){say("probe หมดแล้ว ใช้สีบอกใบ้เอา!");return}st.probes--;st.show=1;const p=pH(st.d);document.getElementById("ph").textContent=p.toFixed(2);document.getElementById("pc").textContent=p<6.5?"กรด":p>7.5?"เบส":"กลาง";document.getElementById("pb").textContent="🔍 probe ("+st.probes+")";clearTimeout(st.tm);st.tm=setTimeout(()=>{st.show=0;upd()},3000)}
+function say(m){const e=document.getElementById("msg");if(e)e.textContent=m}
+function submit(){const l=L[st.lv],p=pH(st.d),n=used();
+ if(Math.abs(p-l.t)<=l.tol){const s=n<=l.par?3:n<=l.par*1.6?2:1;st.stars[st.lv]=Math.max(st.stars[st.lv],s);const sec=Math.floor((Date.now()-st.t0)/1000),sc=s*100+Math.max(0,90-sec);st.sc[st.lv]=Math.max(st.sc[st.lv],sc);win(s,n,p,sec,sc)}
+ else{const e=document.querySelector(".stage");e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");(()=>{const g=Math.abs(p-l.t);say((g<1?"🔥 ร้อนแรง! ใกล้มาก":g<2.5?"🌤 เริ่มอุ่นแล้ว":"🧊 ยังไกลอยู่")+" · "+(p<l.t?"ยังเป็นกรดเกินไป 🍋":"ยังเป็นเบสเกินไป 🧼"))})()}}
+function win(s,n,p,sec,sc){confetti();const l=L[st.lv],last=st.lv==5,tot=st.stars.reduce((a,b)=>a+b,0),m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<div class="card"><h2>${last?"🏆 จบเกม!":"✨ ออเดอร์สำเร็จ!"}</h2><div class="stars">${"★".repeat(s)}${"☆".repeat(3-s)}</div><p style="margin:6px 0 0">ได้ pH ${p.toFixed(2)} · ใช้ ${n} หยด (พาร์ ${l.par}) · ⏱ ${sec} วิ</p><p style="margin:2px 0 0;color:var(--ac)">+${sc} คะแนน</p>
+ <div class="fact">💡 ${l.f}</div>${last?`<p>ดาวรวม <b>${tot}/18</b> · คะแนน <b>${st.sc.reduce((a,b)=>a+b,0)}</b><br>ตำแหน่ง: <b style="color:var(--ac)">${rank(tot)}</b></p><button class="btn" style="width:100%" onclick="share(${tot})">คัดลอกผลไปท้าเพื่อน</button><div class="msg" id="sh"></div>`:""}
+ <div class="row">${last?"":`<button class="btn" onclick="this.closest('.modal').remove();play(${st.lv+1})">ด่านต่อไป →</button>`}<button class="btn g" onclick="this.closest('.modal').remove();home()">เมนู</button></div></div>`;document.body.appendChild(m)}
+function share(t){const x="ฉันเล่น pH Alchemist ได้ "+t+"/18 ดาว ("+rank(t)+") ⚗️ มาท้าดูว่าเธอจะได้กี่ดาว! "+location.href,e=document.getElementById("sh");
+ try{navigator.clipboard.writeText(x).then(()=>e.textContent="คัดลอกแล้ว!",()=>e.textContent=x)}catch(_){e.textContent=x}}
+function how(){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card how"><h2>📖 เล่นยังไง? ง่ายนิดเดียว</h2>
+<div class="goal">🎯 <b>ภารกิจ:</b> ลูกค้าสั่ง “ค่า pH” มา<br>คุณหยดสารให้น้ำยาได้ค่าตามสั่ง</div>
+<div class="st"><b>1</b><div><b>ดูเป้าหมาย</b><br>กรอบสีขาวบนแถบสีรุ้งคือค่าที่ต้องไปให้ถึง</div></div>
+<div class="st"><b>2</b><div><b>แตะขวดเพื่อหยดสาร</b><br>🔴 <b>กรด</b> (HCl, CH₃COOH) ทำให้สีไปทางแดง<br>🟣 <b>เบส</b> (NaOH, NH₃) ทำให้สีไปทางม่วง</div></div>
+<div class="st"><b>3</b><div><b>เทียบสีกับแถบ</b><br>อยากรู้เลขเป๊ะๆ แตะ 🔍 probe ได้ด่านละ 3 ครั้ง</div></div>
+<div class="st"><b>4</b><div><b>กด “ส่งออเดอร์”</b><br>ยังไม่ถึง ลูกค้าจะใบ้ให้ว่า 🔥ร้อน 🌤อุ่น 🧊เย็น ส่งใหม่ได้ไม่จำกัด หยดเกินกด ↺ ล้าง</div></div>
+<div class="ex"><b>ลองดู ด่าน 1</b><br>ออเดอร์ pH 3 → แตะ HCl 2 ครั้ง → น้ำยากลายเป็นสีส้ม → กดส่ง ✅</div>
+<p style="font-size:13.5px;text-align:center;margin:8px 0">⭐ ใช้หยดน้อย = ได้ดาวเยอะ (สูงสุด 3 ดาว) · ส่งไวมีคะแนนโบนัส</p>
+<details><summary>🧠 อยากรู้เคมีเพิ่ม (ไม่อ่านก็เล่นได้)</summary><p><b>pH ต่ำ = กรด, สูง = เบส, 7 = กลาง</b> ลด 1 หน่วย กรดเข้มข้นขึ้น 10 เท่า</p><p><b>แรง vs อ่อน:</b> กรด/เบสแรงแตกตัวหมด ทำให้ pH เปลี่ยนเร็ว ส่วนอ่อนแตกตัวแค่บางส่วน pH เปลี่ยนช้ากว่า</p><p><b>บัฟเฟอร์:</b> เมื่อผสมกรดอ่อนกับเบสที่ทำปฏิกิริยากัน pH จะนิ่ง เปลี่ยนยาก (ด่าน 4 และ 6)</p><p><b>จุดสมมูล:</b> กรดกับเบสหมดพอดี pH จะกระโดดแรงมากในหยดเดียว (ด่าน 3 และ 5)</p></details>
+<button class="btn" style="width:100%" onclick="this.closest('.modal').remove()">เข้าใจแล้ว ลุยเลย! 🚀</button></div>`;document.body.appendChild(m)}
+home();how();
+</script>
+</body>
+</html>
